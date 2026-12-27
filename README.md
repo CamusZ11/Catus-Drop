@@ -1,6 +1,6 @@
 ## Catus Drop
 
-[下载 Android 安装包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.2/Catus-Drop-1.4.2.apk) · [下载 Mac 配置包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.2/Catus-Drop-Mac-1.4.2.zip) · [安装说明](#直接下载安装)
+[下载 Android 安装包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.3/Catus-Drop-1.4.2.apk) · [下载 Mac 配置包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.3/Catus-Drop-Mac-1.4.3.zip) · [安装说明](#直接下载安装)
 
 在 Android 相册里选好照片和视频，点分享，就能把原文件无线传到 Mac。也可以从录音机或相册分享一段口述，把它整理成一篇 Markdown 笔记，直接存进 Obsidian。
 
@@ -16,6 +16,12 @@
 
 **点「直连到 Mac」会立即开始。** Mac 会短暂离开原 Wi-Fi，可能中断会议或下载。传完或失败后会尝试切回，直连建不起来时剩余文件改走普通 Wi-Fi。需要持续联网时选「发到 Mac」。
 
+## 在 Mac 上看进度和找文件
+
+发送时，屏幕右上角会显示当前文件名、传输进度、已收大小和速度。关闭小窗不会中断接收。
+
+校验和保存完成后，点击小窗或「在 Finder 中显示」，Finder 就会选中收到的文件。连续发送多个文件时，完成提示会合并，按所在目录分别选中。提示保留约 20 秒，鼠标停在上面会延长显示。传输中断或校验失败时，未保存的文件不会出现在完成列表中。
+
 ## 传一段 2 GB 视频能省多久
 
 **从手机发到 Mac，约从 55 秒缩短到 30 秒。** 在这组测试里，直连每段少等约 25 秒，耗时减少约 45%。多选一批原片时，直连只需建立一次。
@@ -29,12 +35,18 @@
 
 单独测传输阶段时，最快一次为 **97.5 MB/s**，2 GB 用了 20.51 秒。这个数字不含建连时间。局域网传输不经过外网，实际速度取决于手机、Mac、距离和无线干扰。
 
+## 从 1.4.2 更新
+
+只需更新 Mac 接收端，Android 仍为 1.4.2。下载并解压新版 Mac 配置包，等传输结束，在解压目录执行 `python3.11 catus-mac/install.py`，原有配对会保留。如果曾在源码中改过保存目录或网卡，请先把修改带到新版。
+
 ## 直接下载安装
+
+Mac 接收端需要 macOS 11 或更高版本和 Apple 命令行工具。安装时会在本机编译进度小窗，如果没有 Swift 编译器，先执行 `xcode-select --install` 并完成安装。
 
 一台 Mac 配一部 Android 手机。普通传输支持 Android 9 及以上。直连需要 Android 13 及以上、附近设备权限，以及同时连接 Wi-Fi 和建立 Wi-Fi Direct 群组的能力。
 
-1. 在手机上[下载 Catus Drop APK](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.2/Catus-Drop-1.4.2.apk)，打开文件，按系统提示安装
-2. 在 Mac 上[下载同版 Mac 配置包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.2/Catus-Drop-Mac-1.4.2.zip)，解压后在该目录打开终端
+1. 在手机上[下载 Catus Drop APK](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.3/Catus-Drop-1.4.2.apk)，打开文件，按系统提示安装
+2. 在 Mac 上[下载 Mac 1.4.3 配置包](https://github.com/CamusZ11/Catus-Drop/releases/download/v1.4.3/Catus-Drop-Mac-1.4.3.zip)，解压后在该目录打开终端
 3. 两端连上同一个可信的 Wi-Fi，手机开启 USB 调试，用数据线连接 Mac，只授权你信任的电脑
 4. 如果 Mac 已安装 [Homebrew](https://brew.sh/)，在终端执行下面的命令。已有 Python 3.11 和 adb 可跳过前两行
 
@@ -44,9 +56,9 @@ brew install --cask android-platform-tools
 python3.11 catus-mac/install.py --setup
 ```
 
-看到 `Mac pairing verified` 就可以拔线并关闭 USB 调试。打开相册，分享一张照片到「发到 Mac」，在 Finder 按 `⌘⇧G` 并输入 `~/Pictures` 查看。以后分享不用插线。只传文件不需要 JDK、Android SDK 或转写服务。
+看到 `Mac pairing verified` 就可以拔线并关闭 USB 调试。打开相册，分享一张照片到「发到 Mac」，等右上角提示传输完成后，点「在 Finder 中显示」查看。以后分享不用插线。只传文件不需要 JDK、Android SDK 或转写服务。
 
-在 [Release 页面](https://github.com/CamusZ11/Catus-Drop/releases/tag/v1.4.2) 可下载 SHA-256 校验文件。若手机要求允许当前来源安装，请核对来源，装好后可关闭该授权。
+在 [Release 页面](https://github.com/CamusZ11/Catus-Drop/releases/tag/v1.4.3) 可下载 SHA-256 校验文件。若手机要求允许当前来源安装，请核对来源，装好后可关闭该授权。
 
 ### 配对与接收设置
 
@@ -121,7 +133,7 @@ python3.11 catus-server/pair.py https://notes.example.org
 - 任务失败时先检查模型权限、HTTPS 证书、反向代理上传限制和笔记目录写入权限，再在应用中点重试
 - 接收端把证书、配对凭据、日志和暂存文件放在 `~/Library/Application Support/CatusDrop/`
 - 转写服务成功后删除临时音频和草稿，保留任务数据库。失败任务保留中间文件用于重试
-- 发布版更新时下载同一 Release 的 APK 和 Mac 配置包，覆盖安装后在新目录运行 `--setup`
+- 只升级接收端时，无需连接手机。安装新 APK 前请查看对应版本的发布说明
 - 自行构建时保留本机 `.tools/home/catus-debug.jks`，重新构建并覆盖安装，再运行 Mac 安装命令
 - 不要分发自己的签名文件、配对凭据、数据库、日志或带个人信息的截图
 - 停用接收端前等传输完成，再执行下方命令。已收到的文件和配对资料会保留

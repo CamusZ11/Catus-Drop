@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from receiver import BASE, DEST, PORT
+from drop_progress import install_panel
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "catus-server"))
@@ -31,7 +32,8 @@ def install():
         subprocess.run(["/usr/bin/openssl", "req", "-x509", "-newkey", "rsa:3072", "-nodes",
                         "-keyout", "key.pem", "-out", "cert.pem", "-subj", "/CN=Catus Mac",
                         "-days", "3650"], cwd=BASE, stderr=subprocess.DEVNULL, check=True)
-    for name in ("direct.py", "receiver.py"):
+    install_panel(ROOT / "catus-mac", BASE)
+    for name in ("direct.py", "drop_progress.py", "receiver.py"):
         shutil.copyfile(ROOT / "catus-mac" / name, BASE / name)
     PLIST.parent.mkdir(parents=True, exist_ok=True)
     PLIST.write_bytes(plistlib.dumps({

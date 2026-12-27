@@ -1,5 +1,6 @@
 """Single paired phone, Wi-Fi only. Files become visible after verification."""
 import direct
+from drop_progress import Transfer
 import hashlib
 import ipaddress
 import json
@@ -79,32 +80,37 @@ def receive(sock, token, allow_direct=False):
             reply(sock, error="Mac 剩余空间不足，请清理后重试")
             return
         sock.settimeout(90 if allow_direct else 18)
-        reply(sock, offset=offset)
-        sha = hashlib.sha256()
-        with part.open("a+b") as out:
-            out.seek(0)
-            while chunk := out.read(BLOCK):
-                sha.update(chunk)
-            remaining = size - offset
-            while remaining:
-                chunk = stream.read(min(BLOCK, remaining))
-                if not chunk:
-                    return
-                out.write(chunk)
-                sha.update(chunk)
-                remaining -= len(chunk)
-            out.flush()
-            os.fsync(out.fileno())
-        expected = stream.read(32)
-        if not expected:
-            return
-        if not secrets.compare_digest(sha.digest(), expected):
-            part.unlink()
-            reply(sock, retry=True)
-            return
-        saved = publish(part, name, expected, destination)
-        reply(sock, saved=saved)
-        return True
+        with Transfer(name, size, offset) as progress:
+            reply(sock, offset=offset)
+            sha = hashlib.sha256()
+            with part.open("a+b") as out:
+                out.seek(0)
+                while chunk := out.read(BLOCK):
+                    sha.update(chunk)
+                remaining = size - offset
+                while remaining:
+                    chunk = stream.read(min(BLOCK, remaining))
+                    if not chunk:
+                        return
+                    out.write(chunk)
+                    sha.update(chunk)
+                    remaining -= len(chunk)
+                    progress.update(size - remaining)
+                progress.verifying()
+                out.flush()
+                os.fsync(out.fileno())
+            expected = stream.read(32)
+            if not expected:
+                return
+            if not secrets.compare_digest(sha.digest(), expected):
+                part.unlink()
+                progress.invalid()
+                reply(sock, retry=True)
+                return
+            saved = publish(part, name, expected, destination)
+            progress.saved(destination / saved)
+            reply(sock, saved=saved)
+            return True
 
 
 def wifi():

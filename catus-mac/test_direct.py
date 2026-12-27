@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import direct
 import receiver
+import drop_progress
 
 
 class DirectTests(TestCase):
@@ -24,6 +25,10 @@ class DirectTests(TestCase):
             p.start()
             self.addCleanup(p.stop)
         receiver.STAGING.mkdir()
+        self.events = []
+        notifications = patch.object(drop_progress.panel, "send", side_effect=self.events.append)
+        notifications.start()
+        self.addCleanup(notifications.stop)
 
     def test_switch_only_at_home(self):
         with patch.object(direct, "router", return_value="local"), patch.object(direct, "saved", return_value=["Home"]):
@@ -63,6 +68,31 @@ class DirectTests(TestCase):
         with patch.object(direct, "prepare") as prepare:
             self.assertEqual(self.packet(dict(self.meta,token="wrong")),(None,b""))
             prepare.assert_not_called()
+            self.assertEqual(self.events, [])
+
+    def test_receipt_requires_checksum_and_publish(self):
+        data = b"12345678"
+        meta = dict(name="sample.jpg", token="paired", size=len(data), prefix="sample")
+        self.packet(meta, data + bytes(32))
+        self.assertEqual([e["state"] for e in self.events], ["receiving", "verifying", "invalid"])
+        self.assertFalse(any("path" in e for e in self.events))
+        self.events.clear()
+        with patch.object(receiver, "publish", side_effect=OSError("unavailable")):
+            with self.assertRaises(OSError):
+                self.packet(meta, data + hashlib.sha256(data).digest())
+        self.assertEqual(self.events[-1]["state"], "interrupted")
+        self.assertFalse(any("path" in e for e in self.events))
+
+    def test_progress_and_resumed_offset(self):
+        with patch("drop_progress.time.monotonic", side_effect=[1, 1.1, 1.25, 1.5]):
+            with drop_progress.Transfer("movie.mov", 1000, 200) as progress:
+                progress.update(240)
+                progress.update(450)
+                progress.update(700)
+        self.assertEqual([e["received"] for e in self.events], [200, 450, 700, 700])
+        self.assertEqual(self.events[1]["rate"], 1000)
+        self.assertEqual(self.events[-1]["state"], "interrupted")
+        self.assertFalse(any("path" in e for e in self.events))
 
     def test_photo_and_mixed_destinations(self):
         for name in ["photo.HEIC", "图.jpg", "screen.png", "test.webp", "a.avif", "clip.MP4"]:
@@ -92,6 +122,10 @@ class DirectTests(TestCase):
         for value in [data,b"abcdefgh"]:
             self.assertTrue(self.packet(meta,value+hashlib.sha256(value).digest())[0])
         self.assertEqual(len(list(receiver.DEST.iterdir())),2)
+        self.assertEqual(self.events[1]["state"], "interrupted")
+        self.assertEqual(self.events[2]["received"], 3)
+        self.assertEqual(self.events[-1]["path"], str(receiver.DEST / "video (1).mp4"))
+        self.assertNotIn("token", self.events[-1])
 
 
 if __name__ == "__main__":
