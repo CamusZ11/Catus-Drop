@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name" translatable="false">Catus Drop</string>
+    <string name="share_guide">图片和视频选「发到 Mac」或「直连到 Mac」。录音和视频选「%1$s」转写。</string>
+    <string name="interrupted">处理已中断，请打开 %1$s 查看任务</string>
+    <string name="duplicate">已有这条任务，请在 %1$s 中查看</string>
+</resources>
