@@ -15,7 +15,7 @@ from receiver import BASE, DEST, PORT
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "catus-server"))
-from pair import verify_app, device, APP, ADB
+from pair import verify_app, device, provision
 
 LABEL = "io.catusdrop.receiver"
 PLIST = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
@@ -46,17 +46,12 @@ def install():
 
 
 def pair():
-    verify_app()
     hostname = subprocess.check_output(["scutil", "--get", "LocalHostName"], text=True).strip()
     address = subprocess.check_output(["ipconfig", "getifaddr", "en0"], text=True).strip()
     data = json.dumps({"host": hostname + ".local", "address": address, "port": PORT,
                        "token": (BASE / "device").read_text().strip(),
                        "cert": (BASE / "cert.pem").read_text()}).encode()
-    cmd = ('run-as ' + APP + ' sh -c "umask 077 && mkdir -p files && '
-           'cat > files/mac.tmp && mv files/mac.tmp files/mac.json"')
-    subprocess.run(ADB + ["shell", "-T", cmd], input=data, timeout=15, check=True)
-    if device("exec-out", "run-as", APP, "cat", "files/mac.json") != data:
-        raise RuntimeError("Mac pairing verification failed")
+    provision("mac", data)
     print("Mac pairing verified")
     try:
         status = device("shell", "cmd", "wifi", "status").decode(errors="replace")
@@ -80,7 +75,11 @@ def pair():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--pair"]:
         pair()
+    elif sys.argv[1:] == ["--setup"]:
+        verify_app()
+        install()
+        pair()
     elif not sys.argv[1:]:
         install()
     else:
-        sys.exit("Usage: python3 install.py [--pair]")
+        sys.exit("Usage: python3 install.py [--setup | --pair]")

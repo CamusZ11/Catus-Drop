@@ -21,6 +21,9 @@ grep -q "^package: name='io[.]catusdrop[.]app' " <<< "$badging" ||
 grep -q "^application-label:'Catus Drop'$" <<< "$badging" ||
   fail 'expected application label Catus Drop'
 
+if grep -q '^application-debuggable' <<< "$badging"; then
+  fail 'debuggable APK'
+fi
 permissions=$("$build_tools/aapt2" dump permissions "$apk")
 media_permissions='READ_MEDIA_[A-Z_]+|(READ|WRITE|MANAGE)_EXTERNAL_STORAGE|ACCESS_MEDIA_LOCATION|MANAGE_MEDIA|RECORD_AUDIO|CAMERA'
 if grep -Eq "android[.]permission[.]($media_permissions)'" <<< "$permissions"; then

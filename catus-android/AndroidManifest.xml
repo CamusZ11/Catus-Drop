@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.catusdrop.app"
-    android:versionCode="8" android:versionName="1.4.1">
+    android:versionCode="9" android:versionName="1.4.2">
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -12,7 +12,9 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"/>
     <application android:label="@string/app_name" android:theme="@style/App" android:icon="@drawable/icon"
-        android:allowBackup="false" android:debuggable="true" android:usesCleartextTraffic="false">
+        android:allowBackup="false" android:debuggable="false" android:usesCleartextTraffic="false">
+        <provider android:name=".PairingProvider" android:authorities="io.catusdrop.app.pair"
+            android:exported="true" android:permission="android.permission.DUMP"/>
         <activity android:name="io.catusdrop.app.MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

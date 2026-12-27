@@ -20,11 +20,17 @@ javac -J-Dfile.encoding=UTF-8 -encoding UTF-8 -source 8 -target 8 -Xlint:-option
 "$bt/d8" --lib "$jar" --min-api 28 --output "$tmp/dex" "$tmp/source.jar"
 (cd "$tmp/dex" && zip -q "$tmp/raw.apk" classes.dex)
 "$bt/zipalign" -p -f 4 "$tmp/raw.apk" "$tmp/aligned.apk"
-key="$PWD/../.tools/home/catus-debug.jks"
-if [[ ! -f "$key" ]]; then
-  umask 077
-  keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Android Debug"
+if [[ -n "${CATUS_KEYSTORE:-}" ]]; then
+  : "${CATUS_PASSWORD_FILE:?Provide the path to the signing password file}"
+  sign_args=(--ks "$CATUS_KEYSTORE" --ks-pass "file:$CATUS_PASSWORD_FILE")
+else
+  key="$PWD/../.tools/home/catus-debug.jks"
+  if [[ ! -f "$key" ]]; then
+    umask 077
+    keytool -genkeypair -keystore "$key" -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Android Debug"
+  fi
+  sign_args=(--ks "$key" --ks-pass pass:android)
 fi
-"$bt/apksigner" sign --ks "$key" --ks-pass pass:android --out "$out/Catus.apk" "$tmp/aligned.apk"
+"$bt/apksigner" sign "${sign_args[@]}" --out "$out/Catus.apk" "$tmp/aligned.apk"
 "$bt/apksigner" verify "$out/Catus.apk"
 echo "$out/Catus.apk"
